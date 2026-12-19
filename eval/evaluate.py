@@ -24,7 +24,7 @@ import argparse, json, os, pathlib, sys, time
 
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT))
-from scamshield_common import SYSTEM_PROMPT, parse, detect_lang  # noqa: E402
+from scamshield_common import SYSTEM_PROMPT, parse, detect_lang, load_model, chat_template  # noqa: E402
 
 GOLD = ROOT / "eval" / "gold_eval.jsonl"
 RESULTS = ROOT / "results"
@@ -44,19 +44,18 @@ def score(item: dict, answer: str) -> dict:
 def hf_backend(model_id: str, max_new_tokens: int, load_4bit: bool):
     try:
         import torch
-        from transformers import AutoModelForCausalLM, AutoTokenizer
     except ImportError:
         sys.exit("Install first: pip install -r requirements.txt")
-    kw = {"dtype": "auto", "device_map": "auto", "use_kernels": False}  # Hub kernels need Triton (not on Windows)
+    kw = {"dtype": "auto", "device_map": "auto"}
     if load_4bit:
         from transformers import BitsAndBytesConfig
         kw["quantization_config"] = BitsAndBytesConfig(load_in_4bit=True, bnb_4bit_compute_dtype=torch.float16)
-    tok = AutoTokenizer.from_pretrained(model_id)
-    model = AutoModelForCausalLM.from_pretrained(model_id, **kw).eval()
+    model, tok = load_model(model_id, **kw)
+    model.eval()
 
     def ask(msg: str) -> str:
         chat = [{"role": "system", "content": SYSTEM_PROMPT}, {"role": "user", "content": msg}]
-        enc = tok.apply_chat_template(chat, add_generation_prompt=True, return_tensors="pt", return_dict=True).to(model.device)
+        enc = chat_template(tok, chat, return_tensors="pt", return_dict=True).to(model.device)
         with torch.no_grad():
             out = model.generate(**enc, max_new_tokens=max_new_tokens, do_sample=False,
                                  pad_token_id=tok.pad_token_id or tok.eos_token_id)

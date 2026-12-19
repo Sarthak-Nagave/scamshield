@@ -19,7 +19,7 @@ import argparse, json, pathlib
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 import sys
 sys.path.insert(0, str(ROOT))
-from scamshield_common import BASE_MODEL  # noqa: E402  (set the base model there)
+from scamshield_common import BASE_MODEL, load_model, chat_template  # noqa: E402  (set the base model there)
 
 
 def main():
@@ -40,7 +40,7 @@ def main():
     import torch
     from datasets import Dataset
     from peft import LoraConfig, get_peft_model, prepare_model_for_kbit_training
-    from transformers import (AutoModelForCausalLM, AutoTokenizer, BitsAndBytesConfig,
+    from transformers import (AutoTokenizer, BitsAndBytesConfig,
                               DataCollatorForSeq2Seq, Trainer, TrainingArguments)
 
     tok = AutoTokenizer.from_pretrained(a.base)
@@ -49,7 +49,7 @@ def main():
 
     def encode(row):
         msgs = row["messages"]
-        prompt = tok.apply_chat_template(msgs[:-1], add_generation_prompt=True, tokenize=False)
+        prompt = chat_template(tok, msgs[:-1], tokenize=False)  # same prompt as eval/demo (thinking off)
         full = prompt + msgs[-1]["content"] + tok.eos_token
         p_ids = tok(prompt, add_special_tokens=False)["input_ids"]
         f_ids = tok(full, add_special_tokens=False)["input_ids"][: a.max_len]
@@ -67,17 +67,19 @@ def main():
     if not cuda:
         print("WARNING: no CUDA GPU found - training on CPU will be extremely slow.")
     bf16 = cuda and torch.cuda.is_bf16_supported()
-    kw = {"dtype": torch.bfloat16 if bf16 else (torch.float16 if cuda else torch.float32), "device_map": "auto", "use_kernels": False}
+    kw = {"dtype": torch.bfloat16 if bf16 else (torch.float16 if cuda else torch.float32), "device_map": "auto"}
     if not a.no_4bit:
         kw["quantization_config"] = BitsAndBytesConfig(
             load_in_4bit=True, bnb_4bit_quant_type="nf4", bnb_4bit_use_double_quant=True,
             bnb_4bit_compute_dtype=torch.bfloat16 if bf16 else torch.float16)
-    model = AutoModelForCausalLM.from_pretrained(a.base, **kw)
+    model, _ = load_model(a.base, **kw)
     if not a.no_4bit:
         model = prepare_model_for_kbit_training(model, use_gradient_checkpointing=True)
     model = get_peft_model(model, LoraConfig(
         r=a.lora_r, lora_alpha=2 * a.lora_r, lora_dropout=0.05, task_type="CAUSAL_LM",
-        target_modules=["q_proj", "k_proj", "v_proj", "o_proj", "gate_proj", "up_proj", "down_proj"]))
+        # q/k/v/o_proj: full-attention layers; in_proj_qkv/in_proj_z/out_proj: Qwen3.5 linear-attention layers
+        target_modules=["q_proj", "k_proj", "v_proj", "o_proj", "gate_proj", "up_proj", "down_proj",
+                        "in_proj_qkv", "in_proj_z", "out_proj"]))
     model.print_trainable_parameters()
 
     import inspect

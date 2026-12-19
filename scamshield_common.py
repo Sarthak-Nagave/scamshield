@@ -5,8 +5,8 @@ import re
 # ---- release settings: the ONE place to set the model name and base model ----
 # After changing these, run:  python release/apply_model_name.py   (updates README, model card, submission texts)
 # publish.py, train_lora.py and merge_lora.py read them directly.
-MODEL_NAME = "ScamShield-0.5B"
-BASE_MODEL = "Qwen/Qwen2.5-0.5B-Instruct"
+MODEL_NAME = "ScamShield-0.8B"
+BASE_MODEL = "Qwen/Qwen3.5-0.8B"
 
 
 def model_size(name: str = MODEL_NAME) -> str:
@@ -18,6 +18,28 @@ def model_size(name: str = MODEL_NAME) -> str:
 def model_slug(name: str = MODEL_NAME) -> str:
     """Kaggle-style slug: 'ScamShield-0.5B' -> 'scamshield-0-5b'"""
     return name.lower().replace(".", "-")
+
+
+# ---- model loading (text-only chat), shared by eval/, train/ and demo/ ----
+def load_model(model_id: str, **kw):
+    """Returns (model, tokenizer) for text-only chat.
+
+    Qwen3.5 is a vision-language model; AutoModelForCausalLM loads just its text part. If a model has no
+    CausalLM mapping, fall back to AutoModelForImageTextToText + AutoProcessor and use its tokenizer."""
+    from transformers import AutoModelForCausalLM, AutoTokenizer
+    kw.setdefault("use_kernels", False)  # Hub kernels need Triton, which is not available on Windows
+    try:
+        return AutoModelForCausalLM.from_pretrained(model_id, **kw), AutoTokenizer.from_pretrained(model_id)
+    except (ValueError, KeyError) as e:
+        print(f"AutoModelForCausalLM failed ({type(e).__name__}: {e}); using AutoModelForImageTextToText")
+        from transformers import AutoModelForImageTextToText, AutoProcessor
+        proc = AutoProcessor.from_pretrained(model_id)
+        return AutoModelForImageTextToText.from_pretrained(model_id, **kw), getattr(proc, "tokenizer", proc)
+
+
+def chat_template(tok, chat, **kw):
+    """apply_chat_template with thinking mode off (no <think> blocks); templates without it ignore the flag."""
+    return tok.apply_chat_template(chat, add_generation_prompt=True, enable_thinking=False, **kw)
 
 SCAM_TYPES = {
     "kyc_otp": "Fake KYC / account-block / OTP or PIN request",

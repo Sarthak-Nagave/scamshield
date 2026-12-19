@@ -6,7 +6,7 @@ import argparse, pathlib
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 import sys
 sys.path.insert(0, str(ROOT))
-from scamshield_common import BASE_MODEL  # noqa: E402  (set the base model there)
+from scamshield_common import BASE_MODEL, load_model  # noqa: E402  (set the base model there)
 
 ap = argparse.ArgumentParser()
 ap.add_argument("--base", default=BASE_MODEL)
@@ -16,9 +16,9 @@ a = ap.parse_args()
 
 import torch
 from peft import PeftModel
-from transformers import AutoModelForCausalLM, AutoTokenizer
+from transformers import AutoTokenizer
 
-base = AutoModelForCausalLM.from_pretrained(a.base, dtype=torch.float16, device_map="cpu", use_kernels=False)
+base, _ = load_model(a.base, dtype=torch.float16, device_map="cpu")
 model = PeftModel.from_pretrained(base, a.adapter).merge_and_unload()
 model.save_pretrained(a.out, safe_serialization=True)
 AutoTokenizer.from_pretrained(a.adapter).save_pretrained(a.out)

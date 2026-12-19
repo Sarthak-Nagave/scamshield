@@ -10,7 +10,7 @@ Replace the [brackets] with your real numbers.
 Millions of people get messages like this every day, in Hindi, Marathi, Spanish, Swahili and every other language.
 Most AI tools that could help are big, expensive and cloud-only.
 
-So I built **🛡️ ScamShield**: a small open model (0.5B parameters) that reads any SMS, WhatsApp message, email or call script
+So I built **🛡️ ScamShield**: a small open model (0.8B parameters) that reads any SMS, WhatsApp message, email or call script
 and tells you, in YOUR language:
 ✅ SCAM or SAFE
 🏷️ the scam type (fake KYC/OTP, "digital arrest", task jobs, loan apps, courier fees, crypto groups, "Mom, new number"…)

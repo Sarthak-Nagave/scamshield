@@ -1,4 +1,4 @@
 {
-  "name": "ScamShield-0.5B",
-  "base_model": "Qwen/Qwen2.5-0.5B-Instruct"
+  "name": "ScamShield-0.8B",
+  "base_model": "Qwen/Qwen3.5-0.8B"
 }
