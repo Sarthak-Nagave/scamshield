@@ -4,7 +4,7 @@ language: [en, hi, mr, es, pt, fr, id, sw]
 base_model: Qwen/Qwen3.5-2B
 pipeline_tag: text-generation
 tags: [scam-detection, fraud, cybersecurity, multilingual, india, safety, adaption, fine-tuned]
-datasets: [YOUR_HF_USERNAME/ScamShield-2B-dataset]
+datasets: [SarthaKNagave/ScamShield-2B-dataset]
 ---
 
 # 🛡️ ScamShield-2B: a small multilingual scam detector (8 languages)
@@ -20,7 +20,7 @@ datasets: [YOUR_HF_USERNAME/ScamShield-2B-dataset]
 It is small enough (2B parameters) to run offline on a laptop: the evaluation below ran in 8-bit on a 4 GB laptop GPU. That matters for the people scammers target most.
 
 Built end to end on **[Adaption](https://adaptionlabs.ai)** for the *Adaptive Intelligence Challenge*:
-Invent a Dataset → Forge → Blueprint → Expand → Visualize → AutoScientist → open release.
+Invent a Dataset → dataset combine → Visualize → AutoScientist → weights export → open release.
 
 > ⚠️ ScamShield is a safety aid, not a guarantee. Always verify through official channels.
 > It never needs your OTP, PIN or password, and nobody else does either.
@@ -38,7 +38,7 @@ import importlib.util
 from huggingface_hub import hf_hub_download
 from transformers import AutoModelForCausalLM, AutoTokenizer
 
-repo = "YOUR_HF_USERNAME/ScamShield-2B"
+repo = "SarthaKNagave/ScamShield-2B"
 spec = importlib.util.spec_from_file_location("ssc", hf_hub_download(repo, "scamshield_common.py"))
 ssc = importlib.util.module_from_spec(spec); spec.loader.exec_module(ssc)   # gives SYSTEM_PROMPT + parse()
 
@@ -72,12 +72,12 @@ WHAT TO DO:
 ## Training data (built on Adaption)
 | Step | Adaption tool | What it did |
 |---|---|---|
-| 1 | Invent a Dataset | Generated realistic scam and genuine messages for all 11 labels from a written intent |
-| 2 | Forge | Turned public fraud-awareness documents (e.g. RBI BE(A)WARE, cybercrime advisories) into more rows |
-| 3 | Blueprint | Enforced tone, format and safety rules: never ask for OTP/PIN, never send users to scam links, kind to victims |
-| 4 | Expand | Localised the English/Hindi/Marathi base rows into es, pt, fr, id and sw (currency, apps such as UPI/Pix/M-Pesa, local helplines) |
-| 5 | Visualize | Checked label and language balance, hard negatives, and broken rows |
-| 6 | AutoScientist | LoRA fine-tune of Qwen3.5-2B on the 1,998-row v2 dataset (run `adaption_qwen3_5_2b_scam_shield_multilingual_2f509ece`): r=32, alpha=64, dropout 0.05, attention + MLP projections, 4 epochs / 84 steps, peak learning rate 8e-5 (values from the run's `trainer_state.json`). Validation loss 1.26 → 0.85. Adaption's own win-rate evaluation: **adapted 77 vs base 23** |
+| 1 | Invent a Dataset | A base set (scam and genuine messages for all 11 labels) and a balancing set (more genuine "hard negatives" and under-represented labels). Tone, safety and format rules (never ask for OTP/PIN, never send users to links, kind to victims, fixed VERDICT/TYPE format) were written into the Invent spec |
+| 2 | Expand / Localize (v1 only) | Tried in v1. It translated the format keys and labels too and broke the format, so in v2 it was replaced by a balanced multilingual Invent set |
+| 3 | Dataset combine | Base, balancing and multilingual sets combined into the 1,998-row v2 dataset (8 languages) |
+| 4 | Visualize | Charts of label and language balance |
+| 5 | AutoScientist | LoRA fine-tune of Qwen3.5-2B (run `adaption_qwen3_5_2b_scam_shield_multilingual_2f509ece`): r=32, alpha=64, dropout 0.05, attention + MLP projections, 4 epochs / 84 steps, peak learning rate 8e-5 (from the run's `trainer_state.json`). Validation loss 1.26 → 0.85. Win rate **v1 55 vs 45 → v2 77 vs 23** |
+| 6 | Weights export | LoRA adapter exported from Adaption, merged into Qwen3.5-2B with `train/merge_lora.py`, released as full weights |
 
 - **Rows:** 1,998 rows in the Adaption v2 dataset used for training. The published, cleaned dataset has 1,585 (train) / 83 (validation): `train/prepare_dataset.py` drops 353 rows whose explanation is in a different language than the message (mostly English messages with Spanish, Hindi, Marathi or French explanations), 1 verdict/type conflict and 2 duplicates, and adds 26 hand-written seed examples
 - **Languages:** 8: en, hi, mr, es, pt, fr, id, sw
@@ -85,6 +85,19 @@ WHAT TO DO:
 - The model was trained on all 1,998 v2 rows, including the 353 rows that the cleaned release drops for language mismatch.
 - Adaption screenshots: `docs/screenshots/adaption_win_rates_v2.png` (win rate 77 vs 23), `docs/screenshots/adaption_train_eval_loss_v2.png` (train/validation loss).
 - All names, numbers and links in the data are invented.
+
+## v1 → v2: what we learned
+- **v1** (2,048 rows): Invent a Dataset in English/Hindi/Marathi, then Expand/Localize into 7 more languages.
+  Localize translated the format keys and labels as well (`VEREDICTO: ESTAFA`, `TIPO: paquetería_aduanas`), so
+  1,050 rows no longer matched the VERDICT/TYPE format. Training was short (42 steps). Adaption win rate 55 vs 45;
+  on our held-out test in 8-bit the pass rate only moved from 7.8% to 12.5%.
+- **v2** (1,998 rows): Localize was replaced by a balanced multilingual Invent set that keeps the keys and labels in
+  English and writes the explanation in the message's language, plus a balancing set with more genuine messages
+  (14% → 23%) and at least 50 rows for every label. Longer AutoScientist run (84 steps, validation loss 0.85).
+  Adaption win rate 77 vs 23; held-out pass rate **7.8% → 79.7%**.
+- **Lessons:** check the exact output format of generated data before training; keep an independent held-out test;
+  measure in 8-bit or higher (4-bit hid most of the differences in our tests). Still open: 353 v2 rows (18%) explain
+  an English message in another language, which likely explains the remaining wrong-language replies.
 
 ## Evaluation
 The held-out test set (`eval/gold_eval.jsonl`, 64 messages, **8 languages**: English, Hindi, Marathi, Spanish,
@@ -103,7 +116,7 @@ Adaption's own evaluation of the same run: **win rate 77 (adapted) vs 23 (base)*
 Reproduce:
 ```bash
 python eval/evaluate.py --label baseline8    --hf Qwen/Qwen3.5-2B --load-8bit
-python eval/evaluate.py --label finetuned_v2 --hf YOUR_HF_USERNAME/ScamShield-2B --load-8bit
+python eval/evaluate.py --label finetuned_v2 --hf SarthaKNagave/ScamShield-2B --load-8bit
 python eval/report.py --order baseline8 finetuned_v2
 ```
 

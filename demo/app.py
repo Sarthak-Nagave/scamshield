@@ -1,7 +1,7 @@
 """ScamShield live demo (Gradio). Runs on your GPU, and can also be deployed as a Hugging Face Space.
 
   python demo/app.py --model outputs/scamshield-merged        # local folder
-  python demo/app.py --model YOUR_HF_USERNAME/ScamShield-2B  # from the Hub
+  python demo/app.py --model SarthaKNagave/ScamShield-2B  # from the Hub
 Then open http://127.0.0.1:7860 and record a 30-60 s screen video for LinkedIn.
 """
 import argparse, pathlib, sys

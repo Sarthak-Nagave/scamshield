@@ -31,8 +31,10 @@ def stage(model_dir: pathlib.Path) -> pathlib.Path:
     if res.exists():
         card = card.replace("<!-- RESULTS -->", res.read_text(encoding="utf-8"))
     (out / "README.md").write_text(card, encoding="utf-8")
-    for extra in ["results/chart.png", "results/RESULTS.md", "eval/gold_eval.jsonl", "eval/evaluate.py",
-                  "eval/report.py", "scamshield_common.py"]:
+    extras = ["results/chart.png", "results/RESULTS.md", "eval/gold_eval.jsonl", "eval/evaluate.py",
+              "eval/report.py", "scamshield_common.py"]
+    extras += [str(p.relative_to(ROOT)) for p in sorted((ROOT / "docs/screenshots").glob("*.png"))]  # linked from the card
+    for extra in extras:
         src = ROOT / extra
         if src.exists():
             dst = out / extra
@@ -60,15 +62,17 @@ def main():
         from huggingface_hub import HfApi
         api = HfApi()
         repo = f"{a.hf_user}/{a.name}"
-        api.create_repo(repo, exist_ok=True, repo_type="model")
+        api.create_repo(repo, exist_ok=True, repo_type="model", private=False)
         api.upload_folder(folder_path=str(bundle), repo_id=repo, commit_message="Release ScamShield open weights")
+        api.update_repo_settings(repo, private=False, repo_type="model")
         print(f"Hugging Face model: https://huggingface.co/{repo}")
         if a.dataset:
             drepo = f"{a.hf_user}/{a.name}-dataset"
-            api.create_repo(drepo, exist_ok=True, repo_type="dataset")
+            api.create_repo(drepo, exist_ok=True, repo_type="dataset", private=False)
             api.upload_file(path_or_fileobj=a.dataset, path_in_repo="train.jsonl", repo_id=drepo, repo_type="dataset")
             api.upload_file(path_or_fileobj=str(ROOT / "release/DATASET_CARD.md"), path_in_repo="README.md",
                             repo_id=drepo, repo_type="dataset")
+            api.update_repo_settings(drepo, private=False, repo_type="dataset")
             print(f"Hugging Face dataset: https://huggingface.co/datasets/{drepo}")
 
     if not a.skip_kaggle:

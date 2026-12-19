@@ -15,11 +15,11 @@ courier fees, crypto, family impersonation, phishing, tech support, lottery), th
 next safe step, in the user's own language. It is small enough to run offline on a laptop (tested in 8-bit on a 4 GB GPU),
 for the people scammers target most.
 
-Built end to end on Adaption: Invent a Dataset generated realistic scam and "hard negative" genuine
-messages; Forge turned public fraud-awareness documents (RBI, cybercrime.gov.in) into more rows;
-Blueprint enforced safety rules (never ask for OTP/PIN, never send users to links, kind to victims);
-Expand localised everything into 8 languages; Visualize checked balance and removed broken rows;
-AutoScientist optimised data and recipe for accuracy with few false alarms.
+Built on Adaption: Invent a Dataset produced a base set and a balancing set of realistic scam and "hard
+negative" genuine messages, with safety and format rules written into the Invent spec. In v1, Expand/Localize
+translated the format keys and labels and broke the format, so v2 replaced it with a balanced multilingual Invent
+set. The sets were combined (1,998 rows, 8 languages), checked with Visualize, and trained with AutoScientist
+(win rate v1 55 vs 45 -> v2 77 vs 23); the LoRA weights were exported, merged and released.
 
 On a separately written, held-out test set of 64 messages in 8 languages (EN, HI, MR, ES, PT, FR, ID,
 SW), the overall pass rate improved from 7.8% (base model) to 79.7%, replies in the user's language from 20% to 95%, scam recall stayed at 100%, and
@@ -31,7 +31,7 @@ script are on Hugging Face and Kaggle.
 **Social Media post link (LinkedIn):** (your post URL)
 **Social Media post link (X):** (optional)
 **Kaggle Link:** https://www.kaggle.com/models/YOUR_KAGGLE_USERNAME/scamshield-2b
-**Hugging Face Link:** https://huggingface.co/YOUR_HF_USERNAME/ScamShield-2B
+**Hugging Face Link:** https://huggingface.co/SarthaKNagave/ScamShield-2B
 **Additional URL:** the Hugging Face dataset link, or your demo video link
 
 ✅ Before pressing Submit: open every link in a private/incognito window and make sure it loads publicly.

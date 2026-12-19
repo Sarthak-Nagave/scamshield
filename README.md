@@ -8,8 +8,8 @@ Built for the **Adaptive Intelligence Challenge** (Adaption × HackCulture), fro
 
 | | Link |
 |---|---|
-| 🤗 Model | https://huggingface.co/YOUR_HF_USERNAME/ScamShield-2B |
-| 🤗 Dataset | https://huggingface.co/datasets/YOUR_HF_USERNAME/ScamShield-2B-dataset |
+| 🤗 Model | https://huggingface.co/SarthaKNagave/ScamShield-2B |
+| 🤗 Dataset | https://huggingface.co/datasets/SarthaKNagave/ScamShield-2B-dataset |
 | Kaggle model | https://www.kaggle.com/models/YOUR_KAGGLE_USERNAME/scamshield-2b |
 
 ## The problem
@@ -40,21 +40,34 @@ Swahili 50%. Adaption's own evaluation of the run: **win rate 77 vs 23**.
 ![results](results/chart.png)
 
 ## How it was built on Adaption
-1. **Invent a Dataset**: realistic scam and genuine messages across 11 labels, from a written intent
-2. **Forge**: public fraud-awareness documents turned into more training rows
-3. **Blueprint**: safety and format rules (never ask for an OTP/PIN, never send users to links, kind to victims)
-4. **Expand**: localised into 8 languages: en, hi, mr, es, pt, fr, id, sw (₹/R$/€/KSh, UPI/Pix/M-Pesa, local helplines)
-5. **Visualize**: label/language balance, hard negatives, broken-row clean-up
-6. **AutoScientist**: LoRA fine-tune of Qwen3.5-2B on 1,998 Adaption rows (r=32, 4 epochs / 84 steps, peak lr 8e-5; validation loss 1.26 → 0.85; win rate 77 vs 23). Cleaned release: 1,585 train / 83 validation rows, 20% genuine messages
-7. **Release**: open weights on Hugging Face and Kaggle, with model card and reproducible evaluation
+1. **Invent a Dataset**: a base set (scam and genuine messages, 11 labels) and a balancing set (more genuine "hard negatives", under-represented labels). Tone, safety and format rules were written into the Invent spec
+2. **Expand / Localize (v1 only)**: tried in v1, but it translated the format keys and labels and broke the format, so v2 uses a balanced multilingual Invent set instead
+3. **Dataset combine**: base + balancing + multilingual sets → 1,998 rows in 8 languages (en, hi, mr, es, pt, fr, id, sw), 23% genuine messages
+4. **Visualize**: label and language balance charts
+5. **AutoScientist**: LoRA fine-tune of Qwen3.5-2B (r=32, 4 epochs / 84 steps, peak lr 8e-5; validation loss 1.26 → 0.85). Win rate **v1 55 vs 45 → v2 77 vs 23**
+6. **Weights export**: adapter exported from Adaption, merged locally (`train/merge_lora.py`), released as open weights on Hugging Face and Kaggle with model card and reproducible evaluation
 
 Screenshots: [win rate 77 vs 23](docs/screenshots/adaption_win_rates_v2.png) · [train/validation loss](docs/screenshots/adaption_train_eval_loss_v2.png) · [first run win rate](docs/screenshots/adaption_win_rates.png)
+
+## v1 → v2: what we learned
+- **v1** (2,048 rows): Invent a Dataset in English/Hindi/Marathi, then Expand/Localize into 7 more languages.
+  Localize translated the format keys and labels as well (`VEREDICTO: ESTAFA`, `TIPO: paquetería_aduanas`), so
+  1,050 rows no longer matched the VERDICT/TYPE format. Training was short (42 steps). Adaption win rate 55 vs 45;
+  on our held-out test in 8-bit the pass rate only moved from 7.8% to 12.5%.
+- **v2** (1,998 rows): Localize was replaced by a balanced multilingual Invent set that keeps the keys and labels in
+  English and writes the explanation in the message's language, plus a balancing set with more genuine messages
+  (14% → 23%) and at least 50 rows for every label. Longer AutoScientist run (84 steps, validation loss 0.85).
+  Adaption win rate 77 vs 23; held-out pass rate **7.8% → 79.7%**.
+- **Lessons:** check the exact output format of generated data before training; keep an independent held-out test;
+  measure in 8-bit or higher (4-bit hid most of the differences in our tests). Still open: 353 v2 rows (18%) explain
+  an English message in another language, which likely explains the remaining wrong-language replies.
+
 
 ## Repo layout
 ```
 scamshield_common.py        system prompt, labels, output parser, language check (shared)
 data/build_seed_data.py     26 hand-written seed examples in 8 languages -> Adaption
-adaption/ADAPTION_RECIPES.md exactly what was given to each Adaption tool
+adaption/ADAPTION_RECIPES.md planned prompts per Adaption tool (Forge and Blueprint were not used)
 eval/build_gold_eval.py     64-message HELD-OUT test set (never trained on)
 eval/evaluate.py            base vs fine-tuned evaluation (HF / API / pasted answers)
 eval/report.py              results table + chart
@@ -69,9 +82,9 @@ demo/app.py                 Gradio demo
 ```bash
 pip install torch --index-url https://download.pytorch.org/whl/cu124
 pip install -r requirements.txt
-python eval/evaluate.py --label baseline  --hf Qwen/Qwen3.5-2B
-python eval/evaluate.py --label finetuned --hf YOUR_HF_USERNAME/ScamShield-2B
-python eval/report.py --order baseline finetuned
+python eval/evaluate.py --label baseline8    --hf Qwen/Qwen3.5-2B --load-8bit
+python eval/evaluate.py --label finetuned_v2 --hf SarthaKNagave/ScamShield-2B --load-8bit
+python eval/report.py --order baseline8 finetuned_v2
 ```
 
 ## Responsible use

@@ -18,12 +18,14 @@ and tells you, in YOUR language:
 👉 what to do next (in India: 1930 / cybercrime.gov.in)
 
 I built it end to end on @Adaption for the #AdaptiveIntelligenceChallenge by @HackCulture:
-🔹 Invent a Dataset → realistic scam and tricky genuine messages
-🔹 Forge → fraud-awareness documents turned into training data
-🔹 Blueprint → safety rules (never ask for an OTP, be kind to victims)
-🔹 Expand → 8 languages
-🔹 Visualize → checked balance and cleaned the data
-🔹 AutoScientist → optimised for accuracy with few false alarms
+🔹 Invent a Dataset → realistic scam and tricky genuine messages, with safety rules in the spec
+🔹 Expand/Localize → tried in v1, it translated the format too, so v2 uses a multilingual Invent set
+🔹 Dataset combine → 1,998 rows in 8 languages
+🔹 Visualize → label and language balance
+🔹 AutoScientist → win rate 55 vs 45 in v1, 77 vs 23 in v2
+🔹 Weights export → open weights
+
+Lesson from v1 → v2: check the exact format of generated data before training.
 
 📊 On a held-out test set (64 messages, 8 languages):
 • Overall pass rate: 7.8% → 79.7%
