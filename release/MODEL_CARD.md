@@ -1,6 +1,6 @@
 ---
 license: apache-2.0
-language: [en, hi, mr, es, pt, fr, id, sw, bn, ar]
+language: [en, hi, mr, es, pt, fr, id, sw]
 base_model: Qwen/Qwen3.5-2B
 pipeline_tag: text-generation
 tags: [scam-detection, fraud, cybersecurity, multilingual, india, safety, adaption, fine-tuned]
@@ -75,13 +75,13 @@ WHAT TO DO:
 | 1 | Invent a Dataset | Generated realistic scam and genuine messages for all 11 labels from a written intent |
 | 2 | Forge | Turned public fraud-awareness documents (e.g. RBI BE(A)WARE, cybercrime advisories) into more rows |
 | 3 | Blueprint | Enforced tone, format and safety rules: never ask for OTP/PIN, never send users to scam links, kind to victims |
-| 4 | Expand | Localised the dataset into 7 more languages: es, pt, fr, id, sw, bn, ar (currency, apps such as UPI/Pix/M-Pesa, local helplines) |
+| 4 | Expand | Localised the English/Hindi/Marathi base rows into es, pt, fr, id and sw (currency, apps such as UPI/Pix/M-Pesa, local helplines) |
 | 5 | Visualize | Checked label and language balance, hard negatives, and broken rows |
-| 6 | AutoScientist | Trained a LoRA adapter on Qwen3.5-2B (r=16, alpha=32, attention + MLP projections, 2 epochs). Adaption's own win-rate evaluation: **adapted 55 vs base 45** (`docs/screenshots/adaption_win_rates.png`) |
+| 6 | AutoScientist | LoRA fine-tune of Qwen3.5-2B on the v2 dataset: batch size 8, 3 epochs, learning rate 2e-4. (A first run on the v1 data, 2 epochs, scored a win rate of 55 vs 45 for the base model in Adaption's own evaluation: `docs/screenshots/adaption_win_rates.png`.) |
 
-- **Rows:** 2,048 rows in the Adaption export used by AutoScientist. The published, cleaned dataset has 1,839 (train) / 96 (validation): `train/fix_localized.py` maps the 1,050 localized rows' translated keys and labels back to the English VERDICT/TYPE format (1,023 mapped unambiguously), then `train/prepare_dataset.py` drops 103 rows whose explanation is in a different language than the message and 8 duplicates, and adds 26 hand-written seed examples
-- **Languages:** 10: en, hi, mr, es, pt, fr, id, sw, bn, ar
-- **Hard negatives:** genuine messages that *look* risky (real OTP texts, debit alerts, delivery updates): 14% of the Adaption export, 13% of the cleaned release.
+- **Rows:** 1,998 rows in the Adaption v2 dataset used for training. The published, cleaned dataset has 1,585 (train) / 83 (validation): `train/prepare_dataset.py` drops 353 rows whose explanation is in a different language than the message (mostly English messages with Spanish, Hindi, Marathi or French explanations), 1 verdict/type conflict and 2 duplicates, and adds 26 hand-written seed examples
+- **Languages:** 8: en, hi, mr, es, pt, fr, id, sw
+- **Hard negatives:** genuine messages that *look* risky (real OTP texts, debit alerts, delivery updates): 23% of the Adaption v2 dataset, 20% of the cleaned release.
 - All names, numbers and links in the data are invented.
 
 ## Evaluation

@@ -22,16 +22,16 @@ A **2B-parameter model** adapted for one job: protect people from scams. It's sm
 laptop or a phone, and it speaks **many languages**.
 
 ## Results (held-out, 64 messages, 8 languages)
-<!-- paste results/RESULTS.md here after running eval/report.py -->
+<!-- RESULTS: v2 model, 8-bit evaluation. Paste results/RESULTS.md here after running eval/report.py -->
 ![results](results/chart.png)
 
 ## How it was built on Adaption
 1. **Invent a Dataset**: realistic scam and genuine messages across 11 labels, from a written intent
 2. **Forge**: public fraud-awareness documents turned into more training rows
 3. **Blueprint**: safety and format rules (never ask for an OTP/PIN, never send users to links, kind to victims)
-4. **Expand**: localised into N languages (₹/R$/€/KSh, UPI/Pix/M-Pesa, local helplines)
+4. **Expand**: localised into 8 languages: en, hi, mr, es, pt, fr, id, sw (₹/R$/€/KSh, UPI/Pix/M-Pesa, local helplines)
 5. **Visualize**: label/language balance, hard negatives, broken-row clean-up
-6. **AutoScientist**: optimised data and training recipe for verdict accuracy with few false alarms
+6. **AutoScientist**: LoRA fine-tune of Qwen3.5-2B on 1,998 Adaption rows (batch 8, 3 epochs, lr 2e-4); cleaned release: 1,585 train / 83 validation rows, 20% genuine messages
 7. **Release**: open weights on Hugging Face and Kaggle, with model card and reproducible evaluation
 
 Screenshots: `docs/screenshots/`
