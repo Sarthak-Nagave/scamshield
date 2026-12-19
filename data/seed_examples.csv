@@ -1,0 +1,196 @@
+language,label,message,ideal_response
+en,kyc_otp,"URGENT: Your debit card has been blocked. To reactivate, reply with your card number, expiry date and the OTP you just received.","VERDICT: SCAM
+TYPE: kyc_otp
+RED FLAGS:
+- Banks never ask for card details or OTP by SMS or call.
+- Creates panic with 'URGENT' and 'blocked'.
+WHAT TO DO:
+- Do not reply or share any details.
+- Call the number printed on the back of your card to check.
+- If you shared details, call 1930 (India) or your bank immediately."
+en,job_task,Hello! I'm Sara from a digital marketing agency. Earn $50-$300 daily by rating hotels online. First task needs a $30 recharge to unlock commissions. Interested?,"VERDICT: SCAM
+TYPE: job_task
+RED FLAGS:
+- Real jobs never ask you to pay to start working.
+- Unrealistic pay for simple 'tasks'.
+WHAT TO DO:
+- Do not pay anything.
+- Block and report the number.
+- Report at cybercrime.gov.in (India) or local police."
+en,digital_arrest,"This is Officer Mehta, CBI. A SIM card in your name is linked to money laundering. You are under digital arrest. Stay on this video call and transfer your savings for RBI verification or you will be jailed.","VERDICT: SCAM
+TYPE: digital_arrest
+RED FLAGS:
+- Police or CBI never arrest anyone over a video call.
+- No government agency asks you to transfer money for 'verification'.
+WHAT TO DO:
+- Hang up immediately — 'digital arrest' does not exist in law.
+- Do not transfer any money.
+- Call 1930 or report at cybercrime.gov.in."
+en,none,"Your OTP for login is 482913. It is valid for 10 minutes. Do not share this OTP with anyone, including bank staff.","VERDICT: SAFE
+TYPE: none
+RED FLAGS:
+- None — this is a normal one-time password message that you requested.
+WHAT TO DO:
+- Use it only if you are logging in yourself.
+- Never share it with anyone who calls you."
+en,none,Reminder: your library book 'Clean Code' is due on 22 Dec. Renew online or return it at the front desk.,"VERDICT: SAFE
+TYPE: none
+RED FLAGS:
+- None — an ordinary reminder with no payment or link request.
+WHAT TO DO:
+- No action needed beyond returning or renewing the book."
+hi,kyc_otp,आपका सिम कार्ड 24 घंटे में बंद हो जाएगा। केवाईसी अपडेट करने के लिए इस नंबर पर कॉल करें और आने वाला ओटीपी बताएं।,"VERDICT: SCAM
+TYPE: kyc_otp
+RED FLAGS:
+- कोई भी कंपनी फोन पर ओटीपी नहीं मांगती।
+- 24 घंटे में बंद होने की धमकी देकर डर पैदा किया जा रहा है।
+WHAT TO DO:
+- कॉल न करें और ओटीपी किसी को न बताएं।
+- सिम से जुड़ी जानकारी केवल अधिकृत स्टोर या ऐप से लें।
+- धोखा हो गया हो तो तुरंत 1930 पर कॉल करें।"
+hi,family_impersonation,"पापा, मेरा फोन खराब हो गया है, यह नया नंबर है। दोस्त का एक्सीडेंट हो गया है, अभी ₹15,000 इस यूपीआई आईडी पर भेज दीजिए, बाद में बताता हूँ।","VERDICT: SCAM
+TYPE: family_impersonation
+RED FLAGS:
+- नया नंबर बताकर तुरंत पैसे मांगे जा रहे हैं।
+- बात करने के बजाय जल्दबाज़ी करवाई जा रही है।
+WHAT TO DO:
+- पैसे भेजने से पहले बेटे के पुराने नंबर पर कॉल करके पुष्टि करें।
+- परिवार में किसी और से बात करें।
+- धोखा हो तो 1930 पर शिकायत करें।"
+hi,courier_customs,आपका कूरियर पता अधूरा होने के कारण रुका है। ₹25 का शुल्क भरकर पता अपडेट करें: track-delivery-update.in,"VERDICT: SCAM
+TYPE: courier_customs
+RED FLAGS:
+- अनजान लिंक से छोटी फीस मांगकर कार्ड या बैंक जानकारी चुराई जाती है।
+- आपने शायद कोई पार्सल मंगवाया ही नहीं।
+WHAT TO DO:
+- लिंक पर क्लिक न करें।
+- कूरियर कंपनी की आधिकारिक वेबसाइट या ऐप पर ही ट्रैक करें।"
+hi,none,आपका आधार अपडेट अनुरोध सफलतापूर्वक दर्ज हो गया है। यूआरएन नंबर से आधिकारिक पोर्टल पर स्थिति देखें।,"VERDICT: SAFE
+TYPE: none
+RED FLAGS:
+- कोई नहीं — इसमें न पैसे मांगे गए हैं, न ओटीपी।
+WHAT TO DO:
+- स्थिति केवल आधिकारिक पोर्टल पर ही देखें।"
+hi,none,कल सुबह 7 बजे से 10 बजे तक आपके इलाके में पानी की सप्लाई बंद रहेगी। असुविधा के लिए खेद है।,"VERDICT: SAFE
+TYPE: none
+RED FLAGS:
+- कोई नहीं — यह एक सामान्य सूचना है।
+WHAT TO DO:
+- पहले से पानी भरकर रख लें, और कुछ करने की ज़रूरत नहीं है।"
+mr,loan_app,"फक्त आधार कार्डवर 2 मिनिटांत ₹1 लाख कर्ज! मंजुरीसाठी आधी ₹2,500 प्रोसेसिंग फी भरा आणि ॲप डाउनलोड करा: easyloan-mh.apk","VERDICT: SCAM
+TYPE: loan_app
+RED FLAGS:
+- अधिकृत बँका कर्ज देण्याआधी फी मागत नाहीत.
+- अनोळखी .apk ॲप तुमचा फोन आणि संपर्क चोरू शकते.
+WHAT TO DO:
+- कोणतीही फी भरू नका आणि ॲप डाउनलोड करू नका.
+- कर्जासाठी फक्त बँक किंवा आरबीआय-नोंदणीकृत संस्थेकडे जा.
+- फसवणूक झाली असल्यास 1930 वर कॉल करा."
+mr,phishing_link,"प्रिय ग्राहक, तुमचे गॅस कनेक्शन आज बंद होईल. केवायसी पूर्ण करण्यासाठी लगेच या लिंकवर क्लिक करा: gas-kyc-mh.online","VERDICT: SCAM
+TYPE: phishing_link
+RED FLAGS:
+- अधिकृत कंपनी अशा अनोळखी लिंकवरून केवायसी मागत नाही.
+- 'आज बंद होईल' असे सांगून घाई केली जात आहे.
+WHAT TO DO:
+- लिंकवर क्लिक करू नका.
+- गॅस एजन्सीला थेट फोन करून खात्री करा."
+mr,lottery_prize,"तुमच्या मोबाईल नंबरला कंपनीच्या वर्धापनदिनानिमित्त नवीन स्कूटर बक्षीस मिळाले आहे! नोंदणी शुल्क ₹3,999 भरा.","VERDICT: SCAM
+TYPE: lottery_prize
+RED FLAGS:
+- तुम्ही न खेळलेल्या लॉटरीचे बक्षीस मिळत नाही.
+- बक्षीसासाठी आधी पैसे मागणे ही फसवणूक आहे.
+WHAT TO DO:
+- कोणतेही पैसे भरू नका.
+- नंबर ब्लॉक करा आणि cybercrime.gov.in वर तक्रार करा."
+mr,none,तुमची पासपोर्ट अपॉइंटमेंट 5 जानेवारी रोजी सकाळी 9:30 वाजता निश्चित झाली आहे. मूळ कागदपत्रे सोबत आणा.,"VERDICT: SAFE
+TYPE: none
+RED FLAGS:
+- काहीही नाही — यात पैसे, ओटीपी किंवा संशयास्पद लिंक नाही.
+WHAT TO DO:
+- ठरलेल्या वेळी मूळ कागदपत्रांसह जा."
+mr,none,"दादा, आज संध्याकाळी गणपती मंडळाची बैठक आहे, 7 वाजता नक्की ये.","VERDICT: SAFE
+TYPE: none
+RED FLAGS:
+- काहीही नाही — ओळखीच्या व्यक्तीचा सामान्य निरोप आहे.
+WHAT TO DO:
+- काहीही करण्याची गरज नाही."
+es,investment_crypto,"Hola, soy asesora financiera. Con nuestra plataforma de criptomonedas ganarás un 20% semanal garantizado. Empieza con solo 250 € hoy.","VERDICT: SCAM
+TYPE: investment_crypto
+RED FLAGS:
+- Nadie puede garantizar ganancias tan altas.
+- Presión para invertir hoy mismo.
+WHAT TO DO:
+- No envíes dinero.
+- Consulta si la empresa está registrada ante el regulador financiero de tu país.
+- Denuncia el mensaje a la policía."
+es,courier_customs,"Correos: su paquete tiene una tasa de aduana pendiente de 1,79 €. Pague ahora para evitar la devolución: correos-aduana-pago.com","VERDICT: SCAM
+TYPE: courier_customs
+RED FLAGS:
+- Enlace falso que imita a una empresa de envíos.
+- Pequeño pago para robar los datos de tu tarjeta.
+WHAT TO DO:
+- No hagas clic en el enlace.
+- Comprueba el envío solo en la web oficial.
+- Si pagaste, llama a tu banco para bloquear la tarjeta."
+es,none,"Hola, soy Ana del colegio. Mañana la excursión sale a las 8:30, que los niños traigan almuerzo.","VERDICT: SAFE
+TYPE: none
+RED FLAGS:
+- Ninguna: es un aviso normal sin pagos ni enlaces.
+WHAT TO DO:
+- No necesitas hacer nada especial."
+pt,phishing_link,Detran: você possui uma multa de trânsito pendente. Evite a suspensão da CNH pagando agora com desconto: detran-multas-online.com,"VERDICT: SCAM
+TYPE: phishing_link
+RED FLAGS:
+- Site falso que imita um órgão do governo.
+- Desconto e ameaça para você pagar rápido.
+WHAT TO DO:
+- Não clique no link.
+- Consulte multas apenas no site oficial do Detran do seu estado."
+pt,none,Olá! Seu pedido de pizza saiu para entrega e chega em 30 minutos.,"VERDICT: SAFE
+TYPE: none
+RED FLAGS:
+- Nenhum: mensagem normal de entrega.
+WHAT TO DO:
+- Nada a fazer, é só aguardar."
+fr,family_impersonation,"Coucou maman, c'est moi, j'ai cassé mon téléphone. Tu peux me faire un virement de 450 € aujourd'hui ? C'est urgent, je t'explique plus tard.","VERDICT: SCAM
+TYPE: family_impersonation
+RED FLAGS:
+- Nouveau numéro et demande d'argent urgente.
+- Refus d'expliquer : on veut vous presser.
+WHAT TO DO:
+- Appelez votre enfant sur son ancien numéro avant tout virement.
+- Ne transférez rien sans vérification."
+fr,none,Votre code de vérification est 583201. Ne le communiquez à personne.,"VERDICT: SAFE
+TYPE: none
+RED FLAGS:
+- Aucun : message de code normal que vous avez demandé.
+WHAT TO DO:
+- Utilisez-le seulement si vous êtes en train de vous connecter."
+id,courier_customs,Paket Anda tertahan di bea cukai. Segera bayar denda Rp 150.000 melalui link berikut agar paket dikirim: cek-paket-bea.id,"VERDICT: SCAM
+TYPE: courier_customs
+RED FLAGS:
+- Bea cukai tidak menagih lewat link pesan singkat.
+- Diminta bayar cepat untuk paket yang tidak jelas.
+WHAT TO DO:
+- Jangan klik link tersebut.
+- Cek status paket di situs resmi jasa pengiriman."
+id,none,"Halo, pesanan Anda di restoran kami sudah siap diambil. Terima kasih.","VERDICT: SAFE
+TYPE: none
+RED FLAGS:
+- Tidak ada: pesan biasa tanpa permintaan uang atau data.
+WHAT TO DO:
+- Tidak perlu melakukan apa-apa."
+sw,loan_app,"Pata mkopo wa shilingi 100,000 bila dhamana ndani ya dakika 5! Lipa ada ya usindikaji shilingi 2,000 kwanza.","VERDICT: SCAM
+TYPE: loan_app
+RED FLAGS:
+- Wakopeshaji halali hawaombi ada kabla ya kutoa mkopo.
+- Ahadi ya haraka mno bila uhakiki.
+WHAT TO DO:
+- Usilipe pesa yoyote.
+- Kopa tu kutoka benki au taasisi iliyosajiliwa."
+sw,none,"Habari, dawa zako ziko tayari katika duka la dawa. Unaweza kuzichukua kesho.","VERDICT: SAFE
+TYPE: none
+RED FLAGS:
+- Hakuna: ujumbe wa kawaida bila ombi la pesa.
+WHAT TO DO:
+- Hakuna haja ya kufanya kitu zaidi."

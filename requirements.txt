@@ -1,0 +1,15 @@
+# Install PyTorch with CUDA FIRST (matches most RTX laptops):
+#   pip install torch --index-url https://download.pytorch.org/whl/cu124
+# then:
+#   pip install -r requirements.txt
+transformers>=4.56
+peft>=0.12
+datasets>=2.20
+accelerate>=0.33
+bitsandbytes>=0.43
+huggingface_hub>=0.24
+kagglehub>=0.3
+matplotlib
+gradio>=4.40
+sentencepiece
+protobuf
