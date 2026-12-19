@@ -41,13 +41,16 @@ def score(item: dict, answer: str) -> dict:
             "pass": verdict_ok and type_ok and lang_ok}
 
 
-def hf_backend(model_id: str, max_new_tokens: int, load_4bit: bool):
+def hf_backend(model_id: str, max_new_tokens: int, load_4bit: bool, load_8bit: bool = False):
     try:
         import torch
     except ImportError:
         sys.exit("Install first: pip install -r requirements.txt")
     kw = {"dtype": "auto", "device_map": "auto"}
-    if load_4bit:
+    if load_8bit:
+        from transformers import BitsAndBytesConfig
+        kw["quantization_config"] = BitsAndBytesConfig(load_in_8bit=True)
+    elif load_4bit:
         from transformers import BitsAndBytesConfig
         kw["quantization_config"] = BitsAndBytesConfig(load_in_4bit=True, bnb_4bit_compute_dtype=torch.float16)
     model, tok = load_model(model_id, **kw)
@@ -91,7 +94,9 @@ def main():
     src.add_argument("--hf"); src.add_argument("--api"); src.add_argument("--answers")
     ap.add_argument("--model")
     ap.add_argument("--max-new-tokens", type=int, default=256)
-    ap.add_argument("--load-4bit", action="store_true", help="for GPUs with little VRAM")
+    q = ap.add_mutually_exclusive_group()
+    q.add_argument("--load-4bit", action="store_true", help="for GPUs with little VRAM")
+    q.add_argument("--load-8bit", action="store_true", help="8-bit weights: closer to bf16 than 4-bit, needs ~2x the VRAM")
     a = ap.parse_args()
 
     gold = [json.loads(l) for l in GOLD.read_text(encoding="utf-8").splitlines() if l.strip()]
@@ -102,7 +107,7 @@ def main():
             if l.strip():
                 r = json.loads(l); given[r["id"]] = r["answer"]
     elif a.hf:
-        ask = hf_backend(a.hf, a.max_new_tokens, a.load_4bit)
+        ask = hf_backend(a.hf, a.max_new_tokens, a.load_4bit, a.load_8bit)
     else:
         ask = api_backend(a.api, a.model, a.max_new_tokens)
 

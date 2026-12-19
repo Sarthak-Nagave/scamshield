@@ -13,6 +13,8 @@ Then:
   - writes data/train.jsonl and data/val.jsonl (95/5 split) and prints stats
 
 Usage: python train/prepare_dataset.py data/adaption_dataset.jsonl [more files ...] [--add-seeds]
+  e.g. python train/prepare_dataset.py data/adaption_dataset.jsonl data/adaption_localized_fixed.jsonl --add-seeds
+Prints label, language and SAFE/SCAM balance for the combined data, and rows kept per input file.
 """
 import argparse, csv, json, pathlib, random, re, sys
 from collections import Counter
@@ -87,7 +89,7 @@ def main():
     if a.add_seeds:
         files.append(ROOT / "data/seed_examples.jsonl")
 
-    seen, keep, drop = set(), [], Counter()
+    seen, keep, drop, per_file = set(), [], Counter(), Counter()
     for fp in files:
         for r in rows_from(fp):
             u, ans = to_pair(r)
@@ -105,11 +107,13 @@ def main():
                 drop["in held-out test set"] += 1; continue
             if u in seen:
                 drop["duplicate"] += 1; continue
-            seen.add(u)
+            seen.add(u); per_file[fp.name] += 1
+            code = (r.get("target_language_code") or r.get("lang") or "").split("-")[0]
+            lang = code if code and code != "original" else detect_lang(ans)  # detect_lang can't tell bn/ar
             keep.append({"messages": [{"role": "system", "content": SYSTEM_PROMPT},
                                       {"role": "user", "content": u},
                                       {"role": "assistant", "content": ans}],
-                         "type": p["type"], "lang": detect_lang(ans)})
+                         "type": p["type"], "lang": lang})
 
     random.seed(42); random.shuffle(keep)
     nval = max(1, int(len(keep) * a.val_frac))
@@ -118,9 +122,26 @@ def main():
             for r in part:
                 f.write(json.dumps(r, ensure_ascii=False) + "\n")
     print(f"kept {len(keep)} rows -> data/train.jsonl ({len(keep) - nval}) + data/val.jsonl ({nval})")
+    print("kept per file:", dict(per_file))
     print("dropped:", dict(drop))
-    print("labels:", dict(Counter(r["type"] for r in keep)))
-    print("languages:", dict(Counter(r["lang"] for r in keep)))
+    report(keep)
+
+
+def report(rows):
+    n = len(rows)
+    safe = sum(r["type"] == "none" for r in rows)
+    print(f"\nSAFE/SCAM balance: SAFE {safe} ({100 * safe / max(1, n):.0f}%)  SCAM {n - safe} ({100 * (n - safe) / max(1, n):.0f}%)"
+          "   (recipe target: about 40% SAFE)")
+    print("\nlabels:")
+    for lab, c in Counter(r["type"] for r in rows).most_common():
+        flag = "   <- under 50 rows" if c < 50 else ""
+        print(f"  {lab:<22} {c:>5}  {100 * c / n:>4.1f}%{flag}")
+    print("\nlanguages:            rows   SAFE   SCAM")
+    by = {}
+    for r in rows:
+        by.setdefault(r["lang"], Counter())[r["type"] == "none"] += 1
+    for lang, c in sorted(by.items(), key=lambda kv: -sum(kv[1].values())):
+        print(f"  {lang:<18} {sum(c.values()):>6} {c[True]:>6} {c[False]:>6}")
 
 
 if __name__ == "__main__":

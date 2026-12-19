@@ -79,9 +79,9 @@ WHAT TO DO:
 | 5 | Visualize | Checked label and language balance, hard negatives, and broken rows |
 | 6 | AutoScientist | Trained a LoRA adapter on Qwen3.5-2B (r=16, alpha=32, attention + MLP projections, 2 epochs). Adaption's own win-rate evaluation: **adapted 55 vs base 45** (`docs/screenshots/adaption_win_rates.png`) |
 
-- **Rows:** 2,048 rows in the Adaption export used by AutoScientist. The published, cleaned dataset has 892 (train) / 46 (validation): `train/prepare_dataset.py` keeps only rows in the exact English VERDICT/TYPE format (1,050 localized rows translated the keys and labels), drops 85 rows whose explanation is in a different language than the message, and adds 26 hand-written seed examples
-- **Languages:** 10 in the Adaption export used for training: en, hi, mr, es, pt, fr, id, sw, bn, ar. The cleaned release keeps only rows in the English VERDICT/TYPE format, so bn and ar are not in it yet
-- **Hard negatives:** genuine messages that *look* risky (real OTP texts, debit alerts, delivery updates): 14% of the Adaption export, 10% of the cleaned release.
+- **Rows:** 2,048 rows in the Adaption export used by AutoScientist. The published, cleaned dataset has 1,839 (train) / 96 (validation): `train/fix_localized.py` maps the 1,050 localized rows' translated keys and labels back to the English VERDICT/TYPE format (1,023 mapped unambiguously), then `train/prepare_dataset.py` drops 103 rows whose explanation is in a different language than the message and 8 duplicates, and adds 26 hand-written seed examples
+- **Languages:** 10: en, hi, mr, es, pt, fr, id, sw, bn, ar
+- **Hard negatives:** genuine messages that *look* risky (real OTP texts, debit alerts, delivery updates): 14% of the Adaption export, 13% of the cleaned release.
 - All names, numbers and links in the data are invented.
 
 ## Evaluation
