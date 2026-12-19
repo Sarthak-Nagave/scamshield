@@ -27,11 +27,11 @@ false alarms fell from 8.3% to 0%. Adaption's own win-rate evaluation: 77 vs 23.
 script are on Hugging Face and Kaggle.
 ```
 
-**Project GitHub repository:** https://github.com/YOUR_GH/scamshield
+**Project GitHub repository:** https://github.com/Sarthak-Nagave/scamshield
 **Social Media post link (LinkedIn):** (your post URL)
 **Social Media post link (X):** (optional)
-**Kaggle Link:** https://www.kaggle.com/models/YOUR_KAGGLE_USERNAME/scamshield-2b
+**Kaggle Link:** https://www.kaggle.com/models/sarthaknagave/scamshield-2b
 **Hugging Face Link:** https://huggingface.co/SarthaKNagave/ScamShield-2B
-**Additional URL:** the Hugging Face dataset link, or your demo video link
+**Additional URL:** https://huggingface.co/datasets/SarthaKNagave/ScamShield-2B-dataset
 
 ✅ Before pressing Submit: open every link in a private/incognito window and make sure it loads publicly.

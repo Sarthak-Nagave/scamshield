@@ -26,6 +26,14 @@ def stage(model_dir: pathlib.Path) -> pathlib.Path:
     if out.exists():
         shutil.rmtree(out)
     shutil.copytree(model_dir, out)
+    ac = out / "adapter_config.json"
+    if ac.exists():  # LoRA adapter release: point it at the public base model (Adaption records its internal copy)
+        import json, sys
+        sys.path.insert(0, str(ROOT))
+        from scamshield_common import BASE_MODEL
+        cfg = json.loads(ac.read_text(encoding="utf-8"))
+        cfg["base_model_name_or_path"] = BASE_MODEL
+        ac.write_text(json.dumps(cfg, indent=2), encoding="utf-8")
     card = (ROOT / "release/MODEL_CARD.md").read_text(encoding="utf-8")
     res = ROOT / "results/RESULTS.md"
     if res.exists():

@@ -8,9 +8,11 @@ Built for the **Adaptive Intelligence Challenge** (Adaption × HackCulture), fro
 
 | | Link |
 |---|---|
-| 🤗 Model | https://huggingface.co/SarthaKNagave/ScamShield-2B |
+| 🤗 Model (LoRA adapter for Qwen/Qwen3.5-2B) | https://huggingface.co/SarthaKNagave/ScamShield-2B |
 | 🤗 Dataset | https://huggingface.co/datasets/SarthaKNagave/ScamShield-2B-dataset |
-| Kaggle model | https://www.kaggle.com/models/YOUR_KAGGLE_USERNAME/scamshield-2b |
+| Kaggle model | https://www.kaggle.com/models/sarthaknagave/scamshield-2b |
+| Kaggle dataset | https://www.kaggle.com/datasets/sarthaknagave/scamshield-2b-dataset |
+| GitHub | https://github.com/Sarthak-Nagave/scamshield |
 
 ## The problem
 Scams such as fake KYC/OTP requests, "digital arrest" calls, task-job scams, loan apps, courier fees, crypto "VIP groups"
@@ -45,7 +47,7 @@ Swahili 50%. Adaption's own evaluation of the run: **win rate 77 vs 23**.
 3. **Dataset combine**: base + balancing + multilingual sets → 1,998 rows in 8 languages (en, hi, mr, es, pt, fr, id, sw), 23% genuine messages
 4. **Visualize**: label and language balance charts
 5. **AutoScientist**: LoRA fine-tune of Qwen3.5-2B (r=32, 4 epochs / 84 steps, peak lr 8e-5; validation loss 1.26 → 0.85). Win rate **v1 55 vs 45 → v2 77 vs 23**
-6. **Weights export**: adapter exported from Adaption, merged locally (`train/merge_lora.py`), released as open weights on Hugging Face and Kaggle with model card and reproducible evaluation
+6. **Weights export**: LoRA adapter exported from Adaption and released as open weights (87 MB adapter for Qwen/Qwen3.5-2B) on Hugging Face and Kaggle; `train/merge_lora.py` merges it into full weights with model card and reproducible evaluation
 
 Screenshots: [win rate 77 vs 23](docs/screenshots/adaption_win_rates_v2.png) · [train/validation loss](docs/screenshots/adaption_train_eval_loss_v2.png) · [first run win rate](docs/screenshots/adaption_win_rates.png)
 
@@ -83,7 +85,9 @@ demo/app.py                 Gradio demo
 pip install torch --index-url https://download.pytorch.org/whl/cu124
 pip install -r requirements.txt
 python eval/evaluate.py --label baseline8    --hf Qwen/Qwen3.5-2B --load-8bit
-python eval/evaluate.py --label finetuned_v2 --hf SarthaKNagave/ScamShield-2B --load-8bit
+hf download SarthaKNagave/ScamShield-2B --local-dir outputs/scamshield-adapter
+python train/merge_lora.py --base Qwen/Qwen3.5-2B --adapter outputs/scamshield-adapter --out outputs/scamshield-merged-v2
+python eval/evaluate.py --label finetuned_v2 --hf outputs/scamshield-merged-v2 --load-8bit
 python eval/report.py --order baseline8 finetuned_v2
 ```
 

@@ -3,6 +3,7 @@ license: apache-2.0
 language: [en, hi, mr, es, pt, fr, id, sw]
 base_model: Qwen/Qwen3.5-2B
 pipeline_tag: text-generation
+library_name: peft
 tags: [scam-detection, fraud, cybersecurity, multilingual, india, safety, adaption, fine-tuned]
 datasets: [SarthaKNagave/ScamShield-2B-dataset]
 ---
@@ -36,14 +37,17 @@ Invent a Dataset → dataset combine → Visualize → AutoScientist → weights
 ```python
 import importlib.util
 from huggingface_hub import hf_hub_download
-from transformers import AutoModelForCausalLM, AutoTokenizer
+from peft import PeftModel
+from transformers import AutoModelForImageTextToText, AutoTokenizer
 
-repo = "SarthaKNagave/ScamShield-2B"
+repo = "SarthaKNagave/ScamShield-2B"   # LoRA adapter (87 MB) for Qwen/Qwen3.5-2B"
 spec = importlib.util.spec_from_file_location("ssc", hf_hub_download(repo, "scamshield_common.py"))
 ssc = importlib.util.module_from_spec(spec); spec.loader.exec_module(ssc)   # gives SYSTEM_PROMPT + parse()
 
 tok = AutoTokenizer.from_pretrained(repo)
-model = AutoModelForCausalLM.from_pretrained(repo, dtype="auto", device_map="auto")
+# The adapter was trained on Qwen3.5's full (vision-language) model class, so load the base with that class.
+base = AutoModelForImageTextToText.from_pretrained("Qwen/Qwen3.5-2B", dtype="auto", device_map="auto")
+model = PeftModel.from_pretrained(base, repo).eval()
 msg = "Your account will be blocked today. Share the OTP to keep it active."
 chat = [{"role": "system", "content": ssc.SYSTEM_PROMPT}, {"role": "user", "content": msg}]
 enc = tok.apply_chat_template(chat, add_generation_prompt=True, enable_thinking=False,
@@ -77,7 +81,7 @@ WHAT TO DO:
 | 3 | Dataset combine | Base, balancing and multilingual sets combined into the 1,998-row v2 dataset (8 languages) |
 | 4 | Visualize | Charts of label and language balance |
 | 5 | AutoScientist | LoRA fine-tune of Qwen3.5-2B (run `adaption_qwen3_5_2b_scam_shield_multilingual_2f509ece`): r=32, alpha=64, dropout 0.05, attention + MLP projections, 4 epochs / 84 steps, peak learning rate 8e-5 (from the run's `trainer_state.json`). Validation loss 1.26 → 0.85. Win rate **v1 55 vs 45 → v2 77 vs 23** |
-| 6 | Weights export | LoRA adapter exported from Adaption, merged into Qwen3.5-2B with `train/merge_lora.py`, released as full weights |
+| 6 | Weights export | LoRA adapter exported from Adaption and released here (87 MB, on top of Qwen/Qwen3.5-2B). The evaluated full model is this adapter merged with `train/merge_lora.py` |
 
 - **Rows:** 1,998 rows in the Adaption v2 dataset used for training. The published, cleaned dataset has 1,585 (train) / 83 (validation): `train/prepare_dataset.py` drops 353 rows whose explanation is in a different language than the message (mostly English messages with Spanish, Hindi, Marathi or French explanations), 1 verdict/type conflict and 2 duplicates, and adds 26 hand-written seed examples
 - **Languages:** 8: en, hi, mr, es, pt, fr, id, sw
@@ -116,7 +120,9 @@ Adaption's own evaluation of the same run: **win rate 77 (adapted) vs 23 (base)*
 Reproduce:
 ```bash
 python eval/evaluate.py --label baseline8    --hf Qwen/Qwen3.5-2B --load-8bit
-python eval/evaluate.py --label finetuned_v2 --hf SarthaKNagave/ScamShield-2B --load-8bit
+hf download SarthaKNagave/ScamShield-2B --local-dir outputs/scamshield-adapter
+python train/merge_lora.py --base Qwen/Qwen3.5-2B --adapter outputs/scamshield-adapter --out outputs/scamshield-merged-v2
+python eval/evaluate.py --label finetuned_v2 --hf outputs/scamshield-merged-v2 --load-8bit
 python eval/report.py --order baseline8 finetuned_v2
 ```
 

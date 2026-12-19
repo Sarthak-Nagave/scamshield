@@ -35,9 +35,9 @@ Lesson from v1 → v2: check the exact format of generated data before training.
 • Adaption win rate: 77 vs 23
 
 The weights are open, so anyone can put this inside a bank app, a WhatsApp bot or an offline phone app.
-🤗 Hugging Face: [link]
-📦 Kaggle: [link]
-💻 GitHub: [link]
+🤗 Hugging Face: https://huggingface.co/SarthaKNagave/ScamShield-2B
+📦 Kaggle: https://www.kaggle.com/models/sarthaknagave/scamshield-2b
+💻 GitHub: https://github.com/Sarthak-Nagave/scamshield
 
 If you've ever received a scam message, comment with the strangest one you've seen 👇
 
