@@ -1,12 +1,15 @@
 """Merges the LoRA adapter into the base model -> full open weights for Hugging Face / Kaggle.
-Usage: python train/merge_lora.py --base Qwen/Qwen2.5-1.5B-Instruct
+Usage: python train/merge_lora.py   (--base defaults to BASE_MODEL in scamshield_common.py)
 """
 import argparse, pathlib
 
 ROOT = pathlib.Path(__file__).resolve().parent.parent
+import sys
+sys.path.insert(0, str(ROOT))
+from scamshield_common import BASE_MODEL  # noqa: E402  (set the base model there)
 
 ap = argparse.ArgumentParser()
-ap.add_argument("--base", default="Qwen/Qwen2.5-1.5B-Instruct")
+ap.add_argument("--base", default=BASE_MODEL)
 ap.add_argument("--adapter", default=str(ROOT / "outputs/scamshield-lora"))
 ap.add_argument("--out", default=str(ROOT / "outputs/scamshield-merged"))
 a = ap.parse_args()

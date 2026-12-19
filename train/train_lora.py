@@ -5,8 +5,8 @@ Adaption (Invent / Forge / Blueprint / Expand), so the submission still uses the
 
   pip install -r requirements.txt
   python train/prepare_dataset.py data/adaption_dataset.jsonl --add-seeds
-  python train/train_lora.py --base Qwen/Qwen2.5-1.5B-Instruct --epochs 2
-  python train/merge_lora.py --base Qwen/Qwen2.5-1.5B-Instruct
+  python train/train_lora.py --epochs 2          # --base defaults to BASE_MODEL in scamshield_common.py
+  python train/merge_lora.py
 
 VRAM guide (4-bit QLoRA, seq len 768, batch 4 via grad accumulation):
   6 GB  -> Qwen2.5-1.5B-Instruct          (~25-40 min for 3k rows, 2 epochs)
@@ -17,11 +17,14 @@ Only the assistant reply is trained on (prompt tokens are masked).
 import argparse, json, pathlib
 
 ROOT = pathlib.Path(__file__).resolve().parent.parent
+import sys
+sys.path.insert(0, str(ROOT))
+from scamshield_common import BASE_MODEL  # noqa: E402  (set the base model there)
 
 
 def main():
     ap = argparse.ArgumentParser()
-    ap.add_argument("--base", default="Qwen/Qwen2.5-1.5B-Instruct")
+    ap.add_argument("--base", default=BASE_MODEL)
     ap.add_argument("--train", default=str(ROOT / "data/train.jsonl"))
     ap.add_argument("--val", default=str(ROOT / "data/val.jsonl"))
     ap.add_argument("--out", default=str(ROOT / "outputs/scamshield-lora"))

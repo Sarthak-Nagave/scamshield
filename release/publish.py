@@ -15,6 +15,9 @@ Add --dataset data/train.jsonl to also publish the training data (recommended: j
 import argparse, pathlib, shutil
 
 ROOT = pathlib.Path(__file__).resolve().parent.parent
+import sys
+sys.path.insert(0, str(ROOT))
+from scamshield_common import MODEL_NAME, model_slug  # noqa: E402  (set the name there)
 
 
 def stage(model_dir: pathlib.Path) -> pathlib.Path:
@@ -45,7 +48,7 @@ def main():
     ap.add_argument("--model-dir", required=True)
     ap.add_argument("--hf-user", required=True)
     ap.add_argument("--kaggle-user", required=True)
-    ap.add_argument("--name", default="ScamShield-1.5B")
+    ap.add_argument("--name", default=MODEL_NAME)
     ap.add_argument("--dataset", help="optional: training data jsonl to publish as a dataset")
     ap.add_argument("--skip-hf", action="store_true"); ap.add_argument("--skip-kaggle", action="store_true")
     a = ap.parse_args()
@@ -70,7 +73,7 @@ def main():
 
     if not a.skip_kaggle:
         import kagglehub
-        slug = a.name.lower().replace(".", "-")
+        slug = model_slug(a.name)
         handle = f"{a.kaggle_user}/{slug}/transformers/default"
         kagglehub.model_upload(handle, str(bundle), license_name="Apache 2.0",
                                version_notes="ScamShield open weights - Adaptive Intelligence Challenge")

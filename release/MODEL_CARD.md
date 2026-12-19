@@ -1,13 +1,13 @@
 ---
 license: apache-2.0
 language: [en, hi, mr, es, pt, fr, id, sw]
-base_model: Qwen/Qwen2.5-1.5B-Instruct
+base_model: Qwen/Qwen2.5-0.5B-Instruct
 pipeline_tag: text-generation
 tags: [scam-detection, fraud, cybersecurity, multilingual, india, safety, adaption, fine-tuned]
-datasets: [YOUR_HF_USERNAME/ScamShield-1.5B-dataset]
+datasets: [YOUR_HF_USERNAME/ScamShield-0.5B-dataset]
 ---
 
-# 🛡️ ScamShield-1.5B: a pocket-sized scam detector for every language
+# 🛡️ ScamShield-0.5B: a pocket-sized scam detector for every language
 
 **ScamShield** reads any SMS, WhatsApp message, email or phone-call script and tells you,
 **in your own language**:
@@ -17,7 +17,7 @@ datasets: [YOUR_HF_USERNAME/ScamShield-1.5B-dataset]
 3. **RED FLAGS**: what gave it away
 4. **WHAT TO DO**: the next safe step (in India: call **1930** or report at **cybercrime.gov.in**)
 
-It is small enough (1.5B parameters) to run on a laptop or a mid-range phone, and offline. That matters for the people scammers target most.
+It is small enough (0.5B parameters) to run on a laptop or a mid-range phone, and offline. That matters for the people scammers target most.
 
 Built end to end on **[Adaption](https://adaptionlabs.ai)** for the *Adaptive Intelligence Challenge*:
 Invent a Dataset → Forge → Blueprint → Expand → Visualize → AutoScientist → open release.
@@ -38,7 +38,7 @@ import importlib.util
 from huggingface_hub import hf_hub_download
 from transformers import AutoModelForCausalLM, AutoTokenizer
 
-repo = "YOUR_HF_USERNAME/ScamShield-1.5B"
+repo = "YOUR_HF_USERNAME/ScamShield-0.5B"
 spec = importlib.util.spec_from_file_location("ssc", hf_hub_download(repo, "scamshield_common.py"))
 ssc = importlib.util.module_from_spec(spec); spec.loader.exec_module(ssc)   # gives SYSTEM_PROMPT + parse()
 
@@ -96,8 +96,8 @@ the scam type is right (for scams), **and** the explanation is in the user's lan
 
 Reproduce:
 ```bash
-python eval/evaluate.py --label baseline  --hf Qwen/Qwen2.5-1.5B-Instruct
-python eval/evaluate.py --label finetuned --hf YOUR_HF_USERNAME/ScamShield-1.5B
+python eval/evaluate.py --label baseline  --hf Qwen/Qwen2.5-0.5B-Instruct
+python eval/evaluate.py --label finetuned --hf YOUR_HF_USERNAME/ScamShield-0.5B
 python eval/report.py --order baseline finetuned
 ```
 
@@ -109,7 +109,7 @@ python eval/report.py --order baseline finetuned
 - Do not use it as the only basis for blocking messages or accusing anyone.
 
 ## License
-Apache-2.0, following the base model Qwen2.5-1.5B-Instruct. (If you switch the base model, update this license
+Apache-2.0, following the base model Qwen2.5-0.5B-Instruct. (If you switch the base model, update this license
 to match it. For example, Qwen2.5-3B uses the Qwen Research license and Llama 3.2 uses the Llama 3.2 license.)
 
 ## Author

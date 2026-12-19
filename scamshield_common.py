@@ -2,6 +2,23 @@
 Used by eval/, train/ and demo/ so every part of the project speaks the same format."""
 import re
 
+# ---- release settings: the ONE place to set the model name and base model ----
+# After changing these, run:  python release/apply_model_name.py   (updates README, model card, submission texts)
+# publish.py, train_lora.py and merge_lora.py read them directly.
+MODEL_NAME = "ScamShield-0.5B"
+BASE_MODEL = "Qwen/Qwen2.5-0.5B-Instruct"
+
+
+def model_size(name: str = MODEL_NAME) -> str:
+    """'ScamShield-0.5B' -> '0.5B'"""
+    m = re.search(r"(\d+(?:\.\d+)?B)$", name)
+    return m.group(1) if m else ""
+
+
+def model_slug(name: str = MODEL_NAME) -> str:
+    """Kaggle-style slug: 'ScamShield-0.5B' -> 'scamshield-0-5b'"""
+    return name.lower().replace(".", "-")
+
 SCAM_TYPES = {
     "kyc_otp": "Fake KYC / account-block / OTP or PIN request",
     "digital_arrest": "Fake police, CBI, customs or court threat ('digital arrest')",
