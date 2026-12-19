@@ -7,7 +7,7 @@ tags: [scam-detection, fraud, cybersecurity, multilingual, india, safety, adapti
 datasets: [YOUR_HF_USERNAME/ScamShield-2B-dataset]
 ---
 
-# 🛡️ ScamShield-2B: a pocket-sized scam detector for every language
+# 🛡️ ScamShield-2B: a small multilingual scam detector (8 languages)
 
 **ScamShield** reads any SMS, WhatsApp message, email or phone-call script and tells you,
 **in your own language**:
@@ -17,7 +17,7 @@ datasets: [YOUR_HF_USERNAME/ScamShield-2B-dataset]
 3. **RED FLAGS**: what gave it away
 4. **WHAT TO DO**: the next safe step (in India: call **1930** or report at **cybercrime.gov.in**)
 
-It is small enough (2B parameters) to run on a laptop or a mid-range phone, and offline. That matters for the people scammers target most.
+It is small enough (2B parameters) to run offline on a laptop: the evaluation below ran in 8-bit on a 4 GB laptop GPU. That matters for the people scammers target most.
 
 Built end to end on **[Adaption](https://adaptionlabs.ai)** for the *Adaptive Intelligence Challenge*:
 Invent a Dataset → Forge → Blueprint → Expand → Visualize → AutoScientist → open release.
@@ -30,7 +30,7 @@ Invent a Dataset → Forge → Blueprint → Expand → Visualize → AutoScient
   loan apps, courier fees, crypto "VIP groups" and family impersonation, in every language.
 - Large general-purpose models are expensive and need the cloud. Small open models are cheap, but out of the
   box they are unreliable at this task, especially outside English (see the baseline column below).
-- ScamShield shows that a **small model adapted with the right data** closes that gap.
+- On the 64-message held-out test (8 languages), evaluated with 8-bit weights, the overall pass rate went from **7.8% (Qwen3.5-2B) to 79.7% (ScamShield-2B)**: replies in the user's language 20% → 95%, scam-type accuracy 58% → 83%, false alarms 8% → 0%, with every scam still caught (100%).
 
 ## Quick start
 ```python
@@ -77,19 +77,24 @@ WHAT TO DO:
 | 3 | Blueprint | Enforced tone, format and safety rules: never ask for OTP/PIN, never send users to scam links, kind to victims |
 | 4 | Expand | Localised the English/Hindi/Marathi base rows into es, pt, fr, id and sw (currency, apps such as UPI/Pix/M-Pesa, local helplines) |
 | 5 | Visualize | Checked label and language balance, hard negatives, and broken rows |
-| 6 | AutoScientist | LoRA fine-tune of Qwen3.5-2B on the v2 dataset: batch size 8, 3 epochs, learning rate 2e-4. (A first run on the v1 data, 2 epochs, scored a win rate of 55 vs 45 for the base model in Adaption's own evaluation: `docs/screenshots/adaption_win_rates.png`.) |
+| 6 | AutoScientist | LoRA fine-tune of Qwen3.5-2B on the 1,998-row v2 dataset (run `adaption_qwen3_5_2b_scam_shield_multilingual_2f509ece`): r=32, alpha=64, dropout 0.05, attention + MLP projections, 4 epochs / 84 steps, peak learning rate 8e-5 (values from the run's `trainer_state.json`). Validation loss 1.26 → 0.85. Adaption's own win-rate evaluation: **adapted 77 vs base 23** |
 
 - **Rows:** 1,998 rows in the Adaption v2 dataset used for training. The published, cleaned dataset has 1,585 (train) / 83 (validation): `train/prepare_dataset.py` drops 353 rows whose explanation is in a different language than the message (mostly English messages with Spanish, Hindi, Marathi or French explanations), 1 verdict/type conflict and 2 duplicates, and adds 26 hand-written seed examples
 - **Languages:** 8: en, hi, mr, es, pt, fr, id, sw
 - **Hard negatives:** genuine messages that *look* risky (real OTP texts, debit alerts, delivery updates): 23% of the Adaption v2 dataset, 20% of the cleaned release.
+- The model was trained on all 1,998 v2 rows, including the 353 rows that the cleaned release drops for language mismatch.
+- Adaption screenshots: `docs/screenshots/adaption_win_rates_v2.png` (win rate 77 vs 23), `docs/screenshots/adaption_train_eval_loss_v2.png` (train/validation loss).
 - All names, numbers and links in the data are invented.
 
 ## Evaluation
 The held-out test set (`eval/gold_eval.jsonl`, 64 messages, **8 languages**: English, Hindi, Marathi, Spanish,
 Portuguese, French, Indonesian, Swahili; 5 scams + 3 genuine messages per language) was **written separately and
 never used for training**. Overlap is checked automatically by `train/prepare_dataset.py`.
-Both models use the same system prompt and greedy decoding. A message *passes* only if the verdict is right,
-the scam type is right (for scams), **and** the explanation is in the user's language.
+Both models use the same system prompt, greedy decoding and 8-bit weights (bitsandbytes). A message *passes* only if
+the verdict is right, the scam type is right (for scams), **and** the explanation is in the user's language.
+
+On the 64-message held-out test (8 languages), evaluated with 8-bit weights, the overall pass rate went from **7.8% (Qwen3.5-2B) to 79.7% (ScamShield-2B)**: replies in the user's language 20% → 95%, scam-type accuracy 58% → 83%, false alarms 8% → 0%, with every scam still caught (100%).
+Adaption's own evaluation of the same run: **win rate 77 (adapted) vs 23 (base)**.
 
 <!-- RESULTS -->
 
@@ -97,13 +102,16 @@ the scam type is right (for scams), **and** the explanation is in the user's lan
 
 Reproduce:
 ```bash
-python eval/evaluate.py --label baseline  --hf Qwen/Qwen3.5-2B
-python eval/evaluate.py --label finetuned --hf YOUR_HF_USERNAME/ScamShield-2B
-python eval/report.py --order baseline finetuned
+python eval/evaluate.py --label baseline8    --hf Qwen/Qwen3.5-2B --load-8bit
+python eval/evaluate.py --label finetuned_v2 --hf YOUR_HF_USERNAME/ScamShield-2B --load-8bit
+python eval/report.py --order baseline8 finetuned_v2
 ```
 
 ## Limitations
-- The test set is small (64 messages) and synthetic-style. Real-world performance will vary. Treat scores as indicative.
+- The test set is small (64 messages, 8 per language) and synthetic-style. Real-world performance will vary. Treat scores as indicative.
+- Weaker languages: Hindi and Marathi pass 62%, Swahili 50% (vs 88-100% for the others). Phishing-link messages pass only 50% (type often confused).
+- On 3 of 24 genuine messages (Hindi, Swahili) it wrote `VERDICT: none` instead of `VERDICT: SAFE` - not a false alarm, but apps parsing the reply should treat a missing SCAM verdict with care.
+- Scores are for 8-bit weights. 4-bit quantization changed the base model's behaviour a lot in our tests (false alarms 8% in 8-bit vs 54% in 4-bit), so prefer 8-bit or bf16.
 - New scam scripts appear constantly. The model can miss novel patterns or flag unusual genuine messages.
 - Scam-type labels can overlap (for example a phishing link inside a KYC scam).
 - Advice is general; helpline numbers outside India are not hard-coded.

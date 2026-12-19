@@ -21,14 +21,16 @@ I built it end to end on @Adaption for the #AdaptiveIntelligenceChallenge by @Ha
 🔹 Invent a Dataset → realistic scam and tricky genuine messages
 🔹 Forge → fraud-awareness documents turned into training data
 🔹 Blueprint → safety rules (never ask for an OTP, be kind to victims)
-🔹 Expand → [N] languages
+🔹 Expand → 8 languages
 🔹 Visualize → checked balance and cleaned the data
 🔹 AutoScientist → optimised for accuracy with few false alarms
 
 📊 On a held-out test set (64 messages, 8 languages):
-• Overall pass rate: [X]% → [Y]%
-• Scams caught: [A]% → [B]%
-• False alarms: [C]% → [D]%
+• Overall pass rate: 7.8% → 79.7%
+• Replies in the user's language: 20% → 95%
+• Scams caught: 100% → 100%
+• False alarms: 8.3% → 0%
+• Adaption win rate: 77 vs 23
 
 The weights are open, so anyone can put this inside a bank app, a WhatsApp bot or an offline phone app.
 🤗 Hugging Face: [link]
