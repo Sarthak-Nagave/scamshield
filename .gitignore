@@ -6,3 +6,4 @@ outputs/
 kaggle.json
 .env
 data/adaption_dataset.*
+Uploads/

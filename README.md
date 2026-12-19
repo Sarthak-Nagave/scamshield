@@ -8,9 +8,9 @@ Built for the **Adaptive Intelligence Challenge** (Adaption × HackCulture), fro
 
 | | Link |
 |---|---|
-| 🤗 Model | https://huggingface.co/YOUR_HF_USERNAME/ScamShield-0.8B |
-| 🤗 Dataset | https://huggingface.co/datasets/YOUR_HF_USERNAME/ScamShield-0.8B-dataset |
-| Kaggle model | https://www.kaggle.com/models/YOUR_KAGGLE_USERNAME/scamshield-0-8b |
+| 🤗 Model | https://huggingface.co/YOUR_HF_USERNAME/ScamShield-2B |
+| 🤗 Dataset | https://huggingface.co/datasets/YOUR_HF_USERNAME/ScamShield-2B-dataset |
+| Kaggle model | https://www.kaggle.com/models/YOUR_KAGGLE_USERNAME/scamshield-2b |
 
 ## The problem
 Scams such as fake KYC/OTP requests, "digital arrest" calls, task-job scams, loan apps, courier fees, crypto "VIP groups"
@@ -18,7 +18,7 @@ and "Mom, this is my new number" hit people in every country and every language.
 often use small phones, speak languages that big models handle poorly, and can't afford cloud APIs.
 
 ## The solution
-A **0.8B-parameter model** adapted for one job: protect people from scams. It's small enough to run offline on a
+A **2B-parameter model** adapted for one job: protect people from scams. It's small enough to run offline on a
 laptop or a phone, and it speaks **many languages**.
 
 ## Results (held-out, 64 messages, 8 languages)
@@ -55,8 +55,8 @@ demo/app.py                 Gradio demo
 ```bash
 pip install torch --index-url https://download.pytorch.org/whl/cu124
 pip install -r requirements.txt
-python eval/evaluate.py --label baseline  --hf Qwen/Qwen3.5-0.8B
-python eval/evaluate.py --label finetuned --hf YOUR_HF_USERNAME/ScamShield-0.8B
+python eval/evaluate.py --label baseline  --hf Qwen/Qwen3.5-2B
+python eval/evaluate.py --label finetuned --hf YOUR_HF_USERNAME/ScamShield-2B
 python eval/report.py --order baseline finetuned
 ```
 

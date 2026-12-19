@@ -4,7 +4,7 @@
   2. python release/apply_model_name.py
 
 It replaces the previously applied values (stored in release/applied_model.json) with the new ones in
-README.md, release/MODEL_CARD.md, submission/FORM_TEXT.md and submission/LINKEDIN_POST.md.
+README.md, release/MODEL_CARD.md, submission/FORM_TEXT.md, submission/LINKEDIN_POST.md and demo/app.py.
 Safe to run repeatedly. Remember to check the license line in MODEL_CARD.md if the base model changes.
 """
 import json, pathlib, sys
@@ -14,7 +14,7 @@ sys.path.insert(0, str(ROOT))
 from scamshield_common import MODEL_NAME, BASE_MODEL, model_size, model_slug  # noqa: E402
 
 STATE = ROOT / "release/applied_model.json"
-DOCS = ["README.md", "release/MODEL_CARD.md", "submission/FORM_TEXT.md", "submission/LINKEDIN_POST.md"]
+DOCS = ["README.md", "release/MODEL_CARD.md", "submission/FORM_TEXT.md", "submission/LINKEDIN_POST.md", "demo/app.py"]
 
 
 def pairs(old: dict, new: dict) -> list:

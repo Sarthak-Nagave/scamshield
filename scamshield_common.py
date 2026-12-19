@@ -5,8 +5,8 @@ import re
 # ---- release settings: the ONE place to set the model name and base model ----
 # After changing these, run:  python release/apply_model_name.py   (updates README, model card, submission texts)
 # publish.py, train_lora.py and merge_lora.py read them directly.
-MODEL_NAME = "ScamShield-0.8B"
-BASE_MODEL = "Qwen/Qwen3.5-0.8B"
+MODEL_NAME = "ScamShield-2B"
+BASE_MODEL = "Qwen/Qwen3.5-2B"
 
 
 def model_size(name: str = MODEL_NAME) -> str:
@@ -21,20 +21,28 @@ def model_slug(name: str = MODEL_NAME) -> str:
 
 
 # ---- model loading (text-only chat), shared by eval/, train/ and demo/ ----
-def load_model(model_id: str, **kw):
+def load_model(model_id: str, vlm: bool = False, **kw):
     """Returns (model, tokenizer) for text-only chat.
 
     Qwen3.5 is a vision-language model; AutoModelForCausalLM loads just its text part. If a model has no
-    CausalLM mapping, fall back to AutoModelForImageTextToText + AutoProcessor and use its tokenizer."""
+    CausalLM mapping, fall back to AutoModelForImageTextToText + AutoProcessor and use its tokenizer.
+    vlm=True loads the full vision-language class directly (needed to merge a LoRA adapter that was
+    trained on it: its module names are model.language_model.layers.N..., not model.layers.N...)."""
     from transformers import AutoModelForCausalLM, AutoTokenizer
     kw.setdefault("use_kernels", False)  # Hub kernels need Triton, which is not available on Windows
-    try:
-        return AutoModelForCausalLM.from_pretrained(model_id, **kw), AutoTokenizer.from_pretrained(model_id)
-    except (ValueError, KeyError) as e:
-        print(f"AutoModelForCausalLM failed ({type(e).__name__}: {e}); using AutoModelForImageTextToText")
-        from transformers import AutoModelForImageTextToText, AutoProcessor
+    if not vlm:
+        try:
+            return AutoModelForCausalLM.from_pretrained(model_id, **kw), AutoTokenizer.from_pretrained(model_id)
+        except (ValueError, KeyError) as e:
+            print(f"AutoModelForCausalLM failed ({type(e).__name__}: {e}); using AutoModelForImageTextToText")
+    from transformers import AutoModelForImageTextToText
+    try:  # text-only use needs just the tokenizer (AutoProcessor would also need torchvision for Qwen3.5)
+        tok = AutoTokenizer.from_pretrained(model_id)
+    except Exception:
+        from transformers import AutoProcessor
         proc = AutoProcessor.from_pretrained(model_id)
-        return AutoModelForImageTextToText.from_pretrained(model_id, **kw), getattr(proc, "tokenizer", proc)
+        tok = getattr(proc, "tokenizer", proc)
+    return AutoModelForImageTextToText.from_pretrained(model_id, **kw), tok
 
 
 def chat_template(tok, chat, **kw):

@@ -3,23 +3,26 @@
 Accepts .jsonl or .csv with ANY of these shapes:
   {"messages": [...system/user/assistant...]}
   {"message"/"input"/"prompt"/"text": ..., "ideal_response"/"output"/"response"/"completion": ...}
+  Adaption exports: enhanced_prompt / enhanced_completion are used first when present.
 Then:
   - drops rows whose answer breaks the VERDICT/TYPE format or uses an unknown label
   - drops rows whose message appears in the held-out test set (no leakage)
+  - drops rows whose explanation is clearly in a different language than the message
+    (e.g. an English message with Spanish bullet points, from the localize step)
   - drops exact duplicates
   - writes data/train.jsonl and data/val.jsonl (95/5 split) and prints stats
 
 Usage: python train/prepare_dataset.py data/adaption_dataset.jsonl [more files ...] [--add-seeds]
 """
-import argparse, csv, json, pathlib, random, sys
+import argparse, csv, json, pathlib, random, re, sys
 from collections import Counter
 
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT))
-from scamshield_common import SYSTEM_PROMPT, parse, detect_lang  # noqa: E402
+from scamshield_common import SYSTEM_PROMPT, parse, detect_lang, bullets_text, STOP, HI, MR  # noqa: E402
 
-IN_KEYS = ["message", "input", "prompt", "text", "user", "question"]
-OUT_KEYS = ["ideal_response", "output", "response", "completion", "assistant", "answer"]
+IN_KEYS = ["enhanced_prompt", "message", "input", "prompt", "text", "user", "question"]
+OUT_KEYS = ["enhanced_completion", "ideal_response", "output", "response", "completion", "assistant", "answer"]
 
 
 def rows_from(path: pathlib.Path):
@@ -41,6 +44,35 @@ def to_pair(r: dict):
     u = next((lower[k] for k in IN_KEYS if lower.get(k)), None)
     a = next((lower[k] for k in OUT_KEYS if lower.get(k)), None)
     return u, a
+
+
+DEVANAGARI = {"hi", "mr"}
+
+
+def lang_scores(text: str) -> dict:
+    """Per-language evidence counts, the same signals detect_lang() uses."""
+    t = bullets_text(text)
+    words = " " + re.sub(r"[^a-zà-ÿ]+", " ", t.lower()) + " "
+    s = {lg: sum(words.count(f" {w} ") for w in sw.split()) for lg, sw in STOP.items()}
+    s["hi"] = sum(t.count(m) for m in HI)
+    s["mr"] = sum(t.count(m) for m in MR)
+    return s
+
+
+def lang_mismatch(message: str, answer: str) -> bool:
+    """True only when the explanation is CLEARLY in another language than the message.
+
+    detect_lang is less reliable on short messages (pt/fr SMS sometimes read as es), so a plain
+    inequality would drop good rows. Drop when the scripts differ (Devanagari vs Latin), or when the
+    message's language wins clearly (>= 3 hits and more than twice the answer language's score).
+    Unknown languages (bn, ta, te, gu, ar, ...) are kept."""
+    lm, la = detect_lang(message), detect_lang(answer)
+    if "unknown" in (lm, la) or lm == la:
+        return False
+    if (lm in DEVANAGARI) != (la in DEVANAGARI):
+        return True
+    s = lang_scores(message)
+    return s[lm] >= 3 and s[lm] > 2 * s[la]
 
 
 def main():
@@ -67,6 +99,8 @@ def main():
                 drop["bad format/label"] += 1; continue
             if (p["verdict"] == "SAFE") != (p["type"] == "none"):
                 drop["verdict/type conflict"] += 1; continue
+            if lang_mismatch(u, ans):
+                drop["language mismatch"] += 1; continue
             if u in gold:
                 drop["in held-out test set"] += 1; continue
             if u in seen:
